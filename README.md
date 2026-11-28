@@ -10,11 +10,11 @@ The unmodified Gmail UI's Archive control stores `folder: "all-mail"`. One CUA-G
 
 | Check | Result | What it establishes |
 | --- | --- | --- |
-| Original setup, visible actions, original reward in disposable task containers | Three selected tasks passed their expected outcomes in CI | The executable benchmark path works, including the known archive failure |
+| Original setup/reward in task containers; visible actions in Playwright | Three selected tasks produced the expected outcomes in CI | The executable benchmark path works, including the known archive failure |
 | Paired unmodified versus patched app | Same actions, different final folder and reward in 3/3 pairs | The app/reward contract caused this failure |
 | Held-out Social archive subtask | Original reward: 0/2 archived; detector: two `all-mail` versus `archive` mismatches | This failure class occurred outside the original three tasks |
 
-The held-out probe performed **only one of five requested subtasks**. Its total reward of 0.0 is not a full-task success rate. The detector recognizes this particular archive criterion, not arbitrary reward logic.
+The held-out probe performed **only one of five requested subtasks**. Its total reward of 0.0 is not a full-task success rate. The detector recognizes this particular archive criterion, not arbitrary reward logic. It refuses to identify an email when subjects are duplicated.
 
 ## Review in five minutes
 
@@ -35,7 +35,7 @@ TASKPORT_BROWSER=1 TASKPORT_DOCKER=1 python -m unittest discover -s tests -v
 python -m taskport.cli --repeats 3 --out experiments/reproduction
 ```
 
-`bootstrap.sh` pins the upstream app commit and checks the task archive SHA-256. The Dockerfile pins the matching Playwright image by digest. [GitHub CI](https://github.com/bmbtran/taskport/actions/runs/46199165428) passed 27 tests and uploaded 21 browser trial traces plus the held-out trace. The state-interface experiment uses privileged mock endpoints as a separate control; it is never counted as browser execution.
+`bootstrap.sh` pins the upstream app commit and checks the task archive SHA-256. The Dockerfile pins the matching Playwright image by digest. [GitHub CI](https://github.com/bmbtran/taskport/actions/runs/46200218622) passed 28 tests and uploaded 21 browser trial traces, the held-out trace, and a deliberately failed real-browser trace. The state-interface experiment uses privileged mock endpoints as a separate control; it is never counted as browser execution.
 
 ## Boundaries
 

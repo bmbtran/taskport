@@ -28,3 +28,7 @@ The next CI run executed all three original setups, but `docker cp` could not fi
 # 2026-11-28: browser click before server persistence
 
 The first held-out probe clicked Archive on both Social emails, but the original reward reported both still in `inbox` and scored zero. The app's `saveState` defers its `/post` write by 300 ms; closing the page immediately discarded the pending write. The diagnostic appropriately returned `insufficient_evidence` because the server did not show the predicted change. The probe now waits for the independently read server state to reflect both actions before invoking the reward. This synchronization is probe infrastructure, not a repair of the upstream app. CI run `46198111500` passed and attributed the actual contract mismatch.
+
+# 2026-11-28: ambiguous email identity during diagnosis
+
+A hiring-manager review found that browser archive events carry subjects, while the independent state uses email IDs. The first detector attributed a changed email by matching its subject. A failing regression test with two messages named `Budget` showed it could name the wrong ID. The detector now returns insufficient evidence for a duplicated subject. A stronger future trace should carry a verified stable UI identifier rather than relying on subject text.

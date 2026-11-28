@@ -1,5 +1,6 @@
 """Small evidence-based compatibility diagnosis, independent of task IDs."""
 import ast
+from collections import Counter
 
 
 def _expects_archive(reward_source):
@@ -23,12 +24,14 @@ def diagnose_archive_contract(reward_source, before_emails, after_emails, trace)
         return {'classification':'insufficient_evidence','evidence':[]}
     before = {email['id']:email for email in before_emails}
     after = {email['id']:email for email in after_emails}
+    subject_counts = Counter(email['subject'] for email in before_emails)
     archived_subjects = {event['subject'] for event in trace
                          if event.get('action') == 'archive' and event.get('ok') is True}
     evidence = []
     for id_, previous in before.items():
         current = after.get(id_)
         if (current and previous['subject'] in archived_subjects
+                and subject_counts[previous['subject']] == 1
                 and previous.get('folder') == 'inbox'
                 and current.get('folder') not in ('inbox','archive')):
             evidence.append({'id':id_, 'before':'inbox', 'after':current['folder'], 'expected':'archive'})

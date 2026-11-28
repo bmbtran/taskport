@@ -26,5 +26,14 @@ class DiagnosisTests(unittest.TestCase):
                      [{'action':'archive','subject':'X','ok':True}])
         self.assertEqual(result['classification'], 'insufficient_evidence')
 
+    def test_duplicate_subject_does_not_identify_an_email(self):
+        result = diagnose_archive_contract("if email.get('folder') == 'archive': pass",
+                     [{'id':'e1','subject':'Budget','folder':'inbox'},
+                      {'id':'e2','subject':'Budget','folder':'inbox'}],
+                     [{'id':'e1','subject':'Budget','folder':'all-mail'},
+                      {'id':'e2','subject':'Budget','folder':'inbox'}],
+                     [{'action':'archive','subject':'Budget','ok':True}])
+        self.assertEqual(result['classification'], 'insufficient_evidence')
+
 
 if __name__ == '__main__': unittest.main()
