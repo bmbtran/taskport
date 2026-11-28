@@ -31,3 +31,7 @@ Observation: the pinned Gmail UI's Archive action sets `folder: 'all-mail'`, whi
 ## ADR-008: excluded infrastructure
 
 Kafka, Kubernetes, a dashboard, a custom mock app, and a model-driven agent were deferred. None is needed to establish the pinned task, independent verifier, runtime isolation, browser fault, or repair. A learned agent would add outcome variance before the portability contract is understood.
+
+## ADR-009: held-out compatibility probe, selected before diagnosis implementation
+
+Choose external Gmail task `c43f35b6-facb-5bfb-842e-1a9eaebf17c2` from the pinned archive. It was excluded from the original three tasks and asks for five kinds of inbox cleanup, including archiving social emails. Its original reward explicitly checks `folder='archive'` for social emails. The predeclared probe performs only the social archive subtask through the visible browser, captures the original reward and final app state, then asks a generic contract checker to explain any archive-action/folder mismatch without reading this task ID or changing app code. Success criterion for this diagnostic gate: the verifier's social component fails on the unmodified app, a generic detector identifies observed `all-mail` versus expected `archive` with per-email evidence, and an unrelated non-archive action is not blamed. This is a selected held-out case, not random sampling or a generalization claim.

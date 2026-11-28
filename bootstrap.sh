@@ -24,6 +24,10 @@ if [ ! -f "$CACHE_DIR/external/tasks/378d436a-433a-51f8-a13f-92ecf1415e9f/task.j
     '2c49ae92-7006-5de3-a938-b3c2af582948/*' \
     '6ae03946-3ada-5a5e-a526-e3283ac528d2/*' 2>/dev/null
 fi
+if [ ! -f "$CACHE_DIR/external/tasks/c43f35b6-facb-5bfb-842e-1a9eaebf17c2/task.json" ]; then
+  tar --zstd -xf "$ARCHIVE" -C "$CACHE_DIR/external/tasks" --wildcards \
+    'c43f35b6-facb-5bfb-842e-1a9eaebf17c2/*' 2>/dev/null
+fi
 npm ci --prefix "$CACHE_DIR/upstream-hub/websites/gmail_mock" --ignore-scripts --no-audit --no-fund
 mkdir -p "$CACHE_DIR/external/gmail_target"
 cp -a "$CACHE_DIR/upstream-hub/websites/gmail_mock/." "$CACHE_DIR/external/gmail_target/"
