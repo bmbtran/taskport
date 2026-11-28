@@ -1,42 +1,45 @@
 # TaskPort
 
-TaskPort tests whether externally defined CUA-Gym tasks survive transfer between independently initialized Gmail mock runtimes. It includes two explicitly different execution modes: a state-interface control and visible browser actions. A third, versioned runtime tests a one-line repair for an upstream browser/reward incompatibility. The browser script is deterministic; these are **not model-agent success rates**.
+**Question:** When a computer-use task fails in an environment, did the agent make a mistake, or did the app and evaluator disagree?
+
+TaskPort runs externally defined CUA-Gym Gmail tasks with visible Playwright actions and the original reward scripts. The reference policy is deterministic so an app/reward mismatch can be studied without model variance. This is a small compatibility experiment, not a model-agent benchmark or a general-purpose sandbox.
+
+## The finding
+
+The unmodified Gmail UI's Archive control stores `folder: "all-mail"`. One CUA-Gym task's original reward requires `folder: "archive"`. The browser performed the requested actions, but the task scored **0.1 in all six trials** across two separately initialized copies of the same pinned app. A guarded one-line app change made the same action sequence score **1.0 in three trials**. A fourth, predeclared task reproduced the archive mismatch on two Social messages before diagnosis code was added. Its [raw reward and diagnosis](experiments/heldout/diagnosis.json) show exactly which final-state values disagreed.
+
+| Check | Result | What it establishes |
+| --- | --- | --- |
+| Original setup, visible actions, original reward in disposable task containers | Three selected tasks passed their expected outcomes in CI | The executable benchmark path works, including the known archive failure |
+| Paired unmodified versus patched app | Same actions, different final folder and reward in 3/3 pairs | The app/reward contract caused this failure |
+| Held-out Social archive subtask | Original reward: 0/2 archived; detector: two `all-mail` versus `archive` mismatches | This failure class occurred outside the original three tasks |
+
+The held-out probe performed **only one of five requested subtasks**. Its total reward of 0.0 is not a full-task success rate. The detector recognizes this particular archive criterion, not arbitrary reward logic.
+
+## Review in five minutes
+
+1. Read the [raw held-out reward and diagnosis](experiments/heldout/diagnosis.json).
+2. Inspect the [browser action path](taskport/browser.py), [original-script container](taskport/sandbox.py), [narrow diagnosis](taskport/diagnosis.py), and [guarded repair](taskport/repair.py).
+3. Check the [measurements and limitations](docs/RESULTS.md), [failed attempts](docs/FAILURES.md), and [architecture decisions](docs/ADR.md). The [tutorial](docs/TUTORIAL.md) explains the system from first principles.
 
 ## Reproduce
 
-Requires Python 3.12, Node 24 or compatible, npm, git, curl, tar with zstd, and access to GitHub, Hugging Face, and npm. Run from the repository root:
+On a Docker and Chromium capable Linux host with Python 3.12, Node 24, npm, git, curl, and zstd-enabled tar:
 
 ```bash
 ./bootstrap.sh
-python -m unittest discover -s tests -v
-python -m taskport.cli --repeats 3 --out experiments/reproduction
-```
-
-`bootstrap.sh` pins CUA-Gym-Hub to commit `53205689c3d88078c1375f76466d5bd799478828` and verifies the task archive SHA-256 `2198e335a8670297cad10405e58b06f3ee7acd8cceaf2d572a5c005e3736f79e`. It installs the three selected tasks and one predeclared held-out task into `.cache/external/tasks`, creates reference and target runtime directories, and applies a narrowly scoped archive patch in a third directory. Source and npm dependencies remain outside git.
-
-For the complete browser and original-script tests, use a Docker and Chromium capable Linux host:
-
-```bash
 python -m pip install playwright==1.62.0 requests==2.32.5
 python -m playwright install --with-deps chromium
 docker build -t taskport-task:playwright-1.62.0 docker/task
 TASKPORT_BROWSER=1 TASKPORT_DOCKER=1 python -m unittest discover -s tests -v
+python -m taskport.cli --repeats 3 --out experiments/reproduction
 ```
 
-GitHub Actions performs this and uploads `browser-study` with 21 browser traces, the held-out diagnosis and trace, and original setup/reward logs. The local execution sandbox used during development denied Chromium's process socket and had no Docker, so the default local test command skips four browser/Docker tests. The published [browser results](experiments/browser_ci/report.json) and [raw trials](experiments/browser_ci/trials.jsonl) came from CI. CI run `46198667469` passed all 27 tests and the state experiment.
+`bootstrap.sh` pins the upstream app commit and checks the task archive SHA-256. The Dockerfile pins the matching Playwright image by digest. [GitHub CI](https://github.com/bmbtran/taskport/actions/runs/46199165428) passed 27 tests and uploaded 21 browser trial traces plus the held-out trace. The state-interface experiment uses privileged mock endpoints as a separate control; it is never counted as browser execution.
 
-## What each stage measures
+## Boundaries
 
-1. **External task contract:** read `task.json`; parse a literal state for the lightweight state control; run original URL-materialized setup and reward scripts in a disposable container for the browser integration; record task instruction, initial digest, source hashes, application pin, and permitted interface.
-2. **Preflight:** reject missing required state or mismatched version before execution. The state control also tests two harmful missing-email faults and a harmless added-label change against the original reward.
-3. **Execution:** the state control uses the mock's privileged `/post` API; the browser runner reads rendered sender/subject/snippet text and clicks label, star, important, and archive controls. Their manifests mark the two interfaces separately.
-4. **Independent verification:** invoke the upstream `reward.py` after each trial using the same isolated task session; compare state-operation or browser-action traces across runs. The state control uses a private copied reward script, while the Docker integration runs the original task scripts with only the URL placeholder materialized.
-5. **Repair validation:** the unmodified UI archives to `all-mail`, whereas one upstream reward demands `archive`. A third runtime changes only that UI archive transition and runs the same task and original reward again.
-
-6. **Held-out diagnosis:** a fourth task archives two Social emails on the unmodified app. The original reward rejects their `all-mail` final folder, and a task-ID-free checker combines reward criteria, visible action trace, and server state to name the mismatch. This is a subtask probe, not a full-task score.
-
-See [state experiment results](experiments/pinned_3x/report.json), [browser results](experiments/browser_ci/report.json), [held-out raw diagnosis](experiments/heldout/diagnosis.json), [architecture decisions](docs/ADR.md), [research sources](docs/RESEARCH.md), [findings](docs/RESULTS.md), [failed attempts](docs/FAILURES.md), and [first-principles tutorial](docs/TUTORIAL.md).
-
-## Limits
-
-Three purposively selected full tasks and one held-out subtask from one mock app do not estimate general task portability. The browser runner follows a deterministic task-specific policy using visible rows; no model agent chooses actions. Two baseline processes use identical pinned app code; the repaired third process is the controlled code-version difference. Exact-state preflight detects the missing-email faults but blocks benign added-label states too. First trace divergence identifies a symptom, not a proven root cause. A repair success means the original reward passed in a fresh session of the patched app; it does not automatically migrate an in-progress session. The task container uses host networking to reach the mock app, so it is not a safe sandbox for arbitrary untrusted benchmark scripts.
+- One mock app, three selected full tasks, and one held-out subtask do not establish population-level accuracy. The browser policy is task specific and deterministic.
+- Exact-state preflight blocked 18/18 injected harmful trials but also blocked 9/9 reward-preserving added-label controls. It needs semantic validation before broader use.
+- The task container is disposable and resource limited, but uses host networking to reach the app. Do not run arbitrary untrusted task scripts or credentials in this configuration.
+- The app patch fixes this pinned contract; it does not prove how other mail apps should represent archived messages.

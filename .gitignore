@@ -6,4 +6,5 @@ experiments/pinned_3x/*/
 experiments/test-relative-verifier/
 experiments/reproduction/
 experiments/browser_ci/trials/
+experiments/browser_ci/failure_probe/
 experiments/docker_ci/

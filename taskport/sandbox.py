@@ -1,8 +1,6 @@
 """Disposable execution of unmodified upstream task logic with a materialized URL."""
 import json
-import os
 import re
-import shutil
 import subprocess
 import tempfile
 import uuid
