@@ -17,9 +17,8 @@ class TaskSandboxTests(unittest.TestCase):
     @patch('taskport.sandbox.subprocess.run')
     def test_original_scripts_share_private_sid_and_container_is_removed(self, run):
         def execute(command, **kwargs):
-            if command[:2] == ['docker', 'cp']:
-                Path(command[3]).write_text('session-123')
-            return type('Result', (), {'stdout': 'REWARD: 1.0\n', 'stderr': '', 'returncode': 0})()
+            output = 'session-123' if command[-1] == '/tmp/task_web_sid' else 'REWARD: 1.0\n'
+            return type('Result', (), {'stdout': output, 'stderr': '', 'returncode': 0})()
         run.side_effect = execute
         with tempfile.TemporaryDirectory() as temp:
             task = Path(temp) / 'upstream'
@@ -35,7 +34,8 @@ class TaskSandboxTests(unittest.TestCase):
             self.assertIn('readonly', mounted)
             # The official Playwright image runs as an unprivileged user.
             self.assertEqual([c[:2] for c in commands],
-                             [['docker', 'run'], ['docker', 'exec'], ['docker', 'cp'], ['docker', 'exec'], ['docker', 'rm']])
+                             [['docker', 'run'], ['docker', 'exec'], ['docker', 'exec'], ['docker', 'exec'], ['docker', 'rm']])
+            self.assertEqual(commands[2][-2:], ['cat', '/tmp/task_web_sid'])
             self.assertIn('--read-only', commands[0])
             self.assertIn('--cap-drop', commands[0])
             self.assertIn('--network', commands[0])

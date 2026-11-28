@@ -56,9 +56,7 @@ class TaskSandbox:
 
     def setup(self):
         self._run(['docker', 'exec', self.name, 'python', '/work/initial_setup.py'], 'setup', 60)
-        sid_path = self.evidence_dir / 'sid'
-        self._run(['docker', 'cp', f'{self.name}:/tmp/task_web_sid', str(sid_path)], 'session_copy')
-        sid = sid_path.read_text().strip()
+        sid = self._run(['docker', 'exec', self.name, 'cat', '/tmp/task_web_sid'], 'session_read').stdout.strip()
         if not re.fullmatch(r'[a-zA-Z0-9-]{8,128}', sid):
             raise ValueError('upstream setup produced invalid session ID')
         return sid

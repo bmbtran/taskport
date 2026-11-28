@@ -20,3 +20,7 @@ Rejected scope: Kafka, Kubernetes, a new mock app, dashboard, and model agent wo
 # 2026-11-28: task container mount permissions
 
 The first Docker CI run built the official Playwright image but all three upstream setups failed before executing: Python reported `Permission denied` on `/work/initial_setup.py`. `tempfile.TemporaryDirectory` creates a mode 0700 directory owned by the host runner; the container runs as an unprivileged user. The task bundle was mounted read-only, so granting traversal on that synthetic per-trial directory (0755) retains a read-only mount. A regression test fails under the original mode and passes after the change. CI rerun pending.
+
+# 2026-11-28: session file on Docker tmpfs
+
+The next CI run executed all three original setups, but `docker cp` could not find `/tmp/task_web_sid` on the container tmpfs. The setup returned success; the copy operation was the failure. Read the SID using `docker exec cat` inside the still-running container, validate its format, and retain the setup and reward in that same container. A regression test captures this command choice. CI rerun pending.
