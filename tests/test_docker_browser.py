@@ -55,6 +55,13 @@ class OriginalTaskContainerTests(unittest.TestCase):
                             row.hover()
                             row.get_by_role('button',name='Archive').click()
                             trace.append({'action':'archive','subject':subject,'ok':True})
+                        # The upstream UI persists to /post after a 300 ms debounce.
+                        # Verify server state rather than assuming a click has been saved.
+                        for _ in range(40):
+                            observed=read_state(base,sid)['current_state']['emails']
+                            if all(e['folder']!='inbox' for e in observed if e['subject'] in subjects):break
+                            time.sleep(.1)
+                        else:self.fail('visible archive actions never reached server state')
                         page.screenshot(path=str(evidence/'heldout-final.png'))
                     finally:browser.close()
                 reward=sandbox.reward()

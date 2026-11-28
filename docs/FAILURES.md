@@ -24,3 +24,7 @@ The first Docker CI run built the official Playwright image but all three upstre
 # 2026-11-28: session file on Docker tmpfs
 
 The next CI run executed all three original setups, but `docker cp` could not find `/tmp/task_web_sid` on the container tmpfs. The setup returned success; the copy operation was the failure. Read the SID using `docker exec cat` inside the still-running container, validate its format, and retain the setup and reward in that same container. A regression test captures this command choice. CI rerun pending.
+
+# 2026-11-28: browser click before server persistence
+
+The first held-out probe clicked Archive on both Social emails, but the original reward reported both still in `inbox` and scored zero. The app's `saveState` defers its `/post` write by 300 ms; closing the page immediately discarded the pending write. The diagnostic appropriately returned `insufficient_evidence` because the server did not show the predicted change. The probe now waits for the independently read server state to reflect both actions before invoking the reward. This synchronization is probe infrastructure, not a repair of the upstream app. CI rerun pending.
