@@ -1,0 +1,34 @@
+{
+  "task_id": "c43f35b6-facb-5bfb-842e-1a9eaebf17c2",
+  "trace": [
+    {
+      "action": "archive",
+      "subject": "Trending near you",
+      "ok": true
+    },
+    {
+      "action": "archive",
+      "subject": "Friend suggestions",
+      "ok": true
+    }
+  ],
+  "reward": 0.0,
+  "reward_stdout": "FAIL: Component 1 \u2014 0/3 @client.com emails starred. Issues: ['e1: starred=False (was False)', 'e2: starred=False (was False)', 'e8: starred=False (was False)']\nFAIL: Component 2 \u2014 0/3 @client.com emails have Work label. Issues: ['e1: labels=[] (missing l1/Work)', 'e2: labels=[] (missing l1/Work)', 'e8: labels=[] (missing l1/Work)']\nFAIL: Component 3 \u2014 0/2 promotions emails read+trash. Issues: ['e4: read=False, folder=inbox', 'e7: read=False, folder=inbox']\nFAIL: Component 4 \u2014 0/2 @company.com emails important. Issues: ['e3: important=False', 'e5: important=False']\nFAIL: Component 5 \u2014 0/2 social emails archived. Issues: ['e6: folder=all-mail', 'e9: folder=all-mail']\n\nScore: 0.0/1.0\nREWARD: 0.0\n",
+  "diagnosis": {
+    "classification": "app_reward_contract_mismatch",
+    "evidence": [
+      {
+        "id": "e6",
+        "before": "inbox",
+        "after": "all-mail",
+        "expected": "archive"
+      },
+      {
+        "id": "e9",
+        "before": "inbox",
+        "after": "all-mail",
+        "expected": "archive"
+      }
+    ]
+  }
+}

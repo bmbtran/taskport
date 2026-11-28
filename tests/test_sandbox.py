@@ -32,7 +32,7 @@ class TaskSandboxTests(unittest.TestCase):
             commands = [c.args[0] for c in run.call_args_list]
             mounted = commands[0][commands[0].index('--mount') + 1]
             self.assertIn('readonly', mounted)
-            # The official Playwright image runs as an unprivileged user.
+            # The container process needs traversal permission on the mount.
             self.assertEqual([c[:2] for c in commands],
                              [['docker', 'run'], ['docker', 'exec'], ['docker', 'exec'], ['docker', 'exec'], ['docker', 'rm']])
             self.assertEqual(commands[2][-2:], ['cat', '/tmp/task_web_sid'])

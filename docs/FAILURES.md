@@ -19,7 +19,7 @@
 Rejected scope: Kafka, Kubernetes, a new mock app, dashboard, and model agent would add complexity without strengthening the portability experiment. An unpinned hosted demo endpoint would undermine repeatability. Running upstream setup scripts directly on the host would spawn a browser and reuse shared `/tmp` SID state; disposable task containers now run those original scripts. Treating privileged `/post` mutations as CUA actions would overstate the findings.
 # 2026-11-28: task container mount permissions
 
-The first Docker CI run built the official Playwright image but all three upstream setups failed before executing: Python reported `Permission denied` on `/work/initial_setup.py`. `tempfile.TemporaryDirectory` creates a mode 0700 directory owned by the host runner; the container runs as an unprivileged user. The task bundle was mounted read-only, so granting traversal on that synthetic per-trial directory (0755) retains a read-only mount. A regression test fails under the original mode and passes after the change. Subsequent CI passed.
+The first Docker CI run built the official Playwright image but all three upstream setups failed before executing: Python reported `Permission denied` on `/work/initial_setup.py`. `tempfile.TemporaryDirectory` creates a mode 0700 directory owned by the host runner; the container process could not traverse the mounted directory in that runner. The task bundle was mounted read-only, so granting traversal on that synthetic per-trial directory (0755) retains a read-only mount. A regression test fails under the original mode and passes after the change. Subsequent CI passed. We did not establish that the image runs as an unprivileged user.
 
 # 2026-11-28: session file on Docker tmpfs
 
