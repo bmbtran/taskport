@@ -17,3 +17,6 @@
 13. **Local bootstrap shortcut confused npm.** A second bootstrap run on the symlinked local fixture tree reported a lockfile mismatch; a clean checkout with real directories bootstrapped and ran eleven tests successfully. Repaired runtime was prepared directly in the local fixture. CI also bootstrapped successfully from a clean checkout.
 
 Rejected scope: Kafka, Kubernetes, a new mock app, dashboard, and model agent would add complexity without strengthening the portability experiment. An unpinned hosted demo endpoint would undermine repeatability. Running upstream setup scripts directly would spawn a browser and reuse shared `/tmp` SID state. Treating privileged `/post` mutations as CUA actions would overstate the findings.
+# 2026-11-28: task container mount permissions
+
+The first Docker CI run built the official Playwright image but all three upstream setups failed before executing: Python reported `Permission denied` on `/work/initial_setup.py`. `tempfile.TemporaryDirectory` creates a mode 0700 directory owned by the host runner; the container runs as an unprivileged user. The task bundle was mounted read-only, so granting traversal on that synthetic per-trial directory (0755) retains a read-only mount. A regression test fails under the original mode and passes after the change. CI rerun pending.

@@ -1,4 +1,5 @@
 import tempfile
+import stat
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -26,9 +27,13 @@ class TaskSandboxTests(unittest.TestCase):
             for name in ('initial_setup.py', 'reward.py'):
                 (task / name).write_text("BASE='__CUA_GYM_GMAIL_URL__'\n")
             with TaskSandbox(task, 'http://127.0.0.1:5173', Path(temp) / 'evidence') as sandbox:
+                self.assertEqual(stat.S_IMODE(Path(sandbox.work.name).stat().st_mode), 0o755)
                 self.assertEqual(sandbox.setup(), 'session-123')
                 self.assertEqual(sandbox.reward()['score'], 1.0)
             commands = [c.args[0] for c in run.call_args_list]
+            mounted = commands[0][commands[0].index('--mount') + 1]
+            self.assertIn('readonly', mounted)
+            # The official Playwright image runs as an unprivileged user.
             self.assertEqual([c[:2] for c in commands],
                              [['docker', 'run'], ['docker', 'exec'], ['docker', 'cp'], ['docker', 'exec'], ['docker', 'rm']])
             self.assertIn('--read-only', commands[0])

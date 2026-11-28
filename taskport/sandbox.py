@@ -1,5 +1,6 @@
 """Disposable execution of unmodified upstream task logic with a materialized URL."""
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -30,6 +31,7 @@ class TaskSandbox:
         self.work = tempfile.TemporaryDirectory(prefix='taskport-task-')
         try:
             folder = Path(self.work.name)
+            folder.chmod(0o755)
             for name in ('initial_setup.py', 'reward.py'):
                 (folder / name).write_text(materialize((self.task_dir / name).read_text(), self.base_url))
             self._run(['docker', 'run', '-d', '--name', self.name,
