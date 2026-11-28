@@ -1,0 +1,6 @@
+#!/bin/sh
+# Upstream setup requests a GUI. Launch the actual pinned Chromium headlessly in CI.
+set -eu
+browser=$(find /ms-playwright -type f -path '*/chrome-linux64/chrome' -print -quit)
+test -n "$browser"
+exec "$browser" --headless --no-sandbox --disable-dev-shm-usage "$@"

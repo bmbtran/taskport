@@ -54,7 +54,7 @@ def _decide(task_id,visible_text):
     raise ValueError('unsupported task')
 
 
-def browser_trial(manifest,base_url,sid,reward_path,output_dir,runtime_pin=HUB_PIN):
+def browser_trial(manifest,base_url,sid,reward_path,output_dir,runtime_pin=HUB_PIN,verifier=None):
     if manifest.permitted_interface!='browser': raise ValueError('browser interface required by manifest')
     output_dir=Path(output_dir).resolve()
     output_dir.mkdir(parents=True,exist_ok=True)
@@ -96,7 +96,7 @@ def browser_trial(manifest,base_url,sid,reward_path,output_dir,runtime_pin=HUB_P
                     result['trace'].append({'action':'archive','subject':subject,'ok':True})
             page.screenshot(path=str(output_dir/'final.png'),full_page=True)
             page.wait_for_timeout(600)
-            result['reward']=run_original_reward(reward_path,base_url,sid,output_dir/'verifier')['score']
+            result['reward']=(verifier() if verifier else run_original_reward(reward_path,base_url,sid,output_dir/'verifier'))['score']
             result['final_emails']=[{'subject':e['subject'],'labels':e['labels'],'folder':e['folder']} for e in read_state(base_url,sid)['current_state']['emails']]
         finally:
             browser.close()
