@@ -4,7 +4,6 @@ import json
 from pathlib import Path
 from dataclasses import replace
 import subprocess
-import tempfile
 import time
 import unittest
 import uuid
@@ -56,11 +55,13 @@ class BrowserTests(unittest.TestCase):
             state=extract_initial_state((task/'initial_setup.py').read_text())
             for repetition in range(3):
                 for port in (5173,5174):
-                    with self.subTest(task=task_id,repetition=repetition,port=port),tempfile.TemporaryDirectory() as temp:
+                    with self.subTest(task=task_id,repetition=repetition,port=port):
                         url=f'http://127.0.0.1:{port}'
                         sid=uuid.uuid4().hex
                         inject_state(url,sid,state)
-                        outcome=browser_trial(replace(make_manifest(task_id,state),permitted_interface='browser'),url,sid,task/'reward.py',Path(temp))
+                        output=Path('experiments/browser_ci/trials')/task_id/str(repetition)/str(port)
+                        outcome=browser_trial(replace(make_manifest(task_id,state),permitted_interface='browser'),url,sid,task/'reward.py',output)
+                        self.assertTrue((output/'trace.zip').is_file())
                         self.__class__.results.append({'task_id':task_id,'repetition':repetition,'port':port,'reward':outcome['reward'],'trace_length':len(outcome['trace']),'trace':outcome['trace'],'final_emails':outcome['final_emails']})
                         self.assertEqual(outcome['reward'],0.1 if task_id=='2c49ae92-7006-5de3-a938-b3c2af582948' else 1.0,outcome)
                         if task_id=='2c49ae92-7006-5de3-a938-b3c2af582948':
@@ -75,10 +76,12 @@ class BrowserTests(unittest.TestCase):
         base='http://127.0.0.1:5175'
         manifest=replace(make_manifest(task_id,state),environment_pin=PATCH_PIN,permitted_interface='browser')
         for repetition in range(3):
-            with self.subTest(repetition=repetition),tempfile.TemporaryDirectory() as temp:
+            with self.subTest(repetition=repetition):
                 sid=uuid.uuid4().hex
                 inject_state(base,sid,state)
-                outcome=browser_trial(manifest,base,sid,task/'reward.py',Path(temp),runtime_pin=PATCH_PIN)
+                output=Path('experiments/browser_ci/trials')/task_id/str(repetition)/'5175'
+                outcome=browser_trial(manifest,base,sid,task/'reward.py',output,runtime_pin=PATCH_PIN)
+                self.assertTrue((output/'trace.zip').is_file())
                 self.__class__.results.append({'task_id':task_id,'repetition':repetition,'port':5175,'reward':outcome['reward'],'trace_length':len(outcome['trace']),'trace':outcome['trace'],'final_emails':outcome['final_emails']})
                 self.assertEqual(outcome['reward'],1.0,outcome)
                 self.assertTrue(all(e['folder']=='archive' for e in outcome['final_emails'] if e['subject']!='Lunch tomorrow?'))

@@ -45,6 +45,7 @@ class OriginalTaskContainerTests(unittest.TestCase):
                     browser=pw.chromium.launch(headless=True)
                     try:
                         page=browser.new_page(viewport={'width':1440,'height':900})
+                        page.context.tracing.start(screenshots=True,snapshots=True,sources=True)
                         page.goto(f'{base}/?sid={sid}')
                         page.get_by_role('button',name='Social').click()
                         subjects=[row.locator('span.text-gray-900').first.inner_text()
@@ -63,7 +64,9 @@ class OriginalTaskContainerTests(unittest.TestCase):
                             time.sleep(.1)
                         else:self.fail('visible archive actions never reached server state')
                         page.screenshot(path=str(evidence/'heldout-final.png'))
-                    finally:browser.close()
+                    finally:
+                        page.context.tracing.stop(path=str(evidence/'heldout-trace.zip'))
+                        browser.close()
                 reward=sandbox.reward()
                 after=read_state(base,sid)['current_state']['emails']
                 diagnosis=diagnose_archive_contract((task/'reward.py').read_text(),before,after,trace)
