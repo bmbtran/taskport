@@ -22,7 +22,7 @@ Decision: inject two missing qualifying emails per task, block them preflight, t
 
 ## ADR-006: browser execution in reproducible CI
 
-Decision: a browser script reads only visible sender/subject/snippet rows to choose targets and clicks Gmail controls. Task setup and the independent verifier may use privileged endpoints; browser decisions and actions do not. Local Chromium failed on a denied process socket, so GitHub Actions installs Playwright Chromium and runs the browser tests with `TASKPORT_BROWSER=1`. Browser runs repeat each task three times on two unmodified processes, with full-reward outcomes on two tasks and one reproducible compatibility failure.
+Decision: a browser script reads only visible sender/subject/snippet rows to choose targets and clicks Gmail controls. Task setup and the independent verifier may use privileged endpoints; browser decisions and actions do not. GitHub Actions installs Playwright Chromium and runs the browser tests with `TASKPORT_BROWSER=1`. Browser runs repeat each task three times on two unmodified processes, with full-reward outcomes on two tasks and one reproducible compatibility failure.
 
 ## ADR-007: narrow archive repair
 

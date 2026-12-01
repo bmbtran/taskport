@@ -24,6 +24,6 @@ TASKPORT_BROWSER=1 TASKPORT_DOCKER=1 python -m unittest discover -s tests -v
 
 The original task setup and reward run in a disposable container. Playwright operates the app through its UI. [CI passed 29 tests](https://github.com/bmbtran/taskport/actions/runs/46200612539), including a real-browser test that keeps a trace after a deliberate failure.
 
-For the measurements and raw trials, see [results](docs/RESULTS.md). The [decision record](docs/ADR.md) explains the design, and [failed attempts](docs/FAILURES.md) records what changed along the way.
+For the measurements and raw trials, see [results](docs/RESULTS.md). The [decision record](docs/ADR.md) explains the design.
 
 This is a study of one mock app, three complete tasks, and one partial task. The browser policy is task-specific. The container uses host networking, so it should not be used to run arbitrary untrusted scripts or credentials.

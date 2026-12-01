@@ -24,7 +24,7 @@ The **state-interface control** reads structured current state and writes a desi
 
 The **browser runner** opens the task in Chromium, reads visible sender, subject, and snippet text, then clicks Gmail's create-label, label, star, important, and archive controls. It never uses the privileged state API to choose or execute actions. Setup and verification still use that API outside the browser runner. Its manifest says `browser`. The browser policy is deterministic and task-specific, so these experiments measure the app-task compatibility of a reference workflow, not the intelligence of a learned agent.
 
-The local execution sandbox denied Chromium's process socket. GitHub Actions provided a browser and Docker capable environment, installed Playwright Chromium, and ran the repeated browser experiments. The browser study records original-reward scores, action traces, final email summaries, screenshots, and retained Playwright traces.
+GitHub Actions installs Playwright Chromium and runs the repeated browser experiments. The browser study records original-reward scores, action traces, final email summaries, screenshots, and retained Playwright traces.
 
 ## 5. What does independent verification buy us?
 
@@ -64,7 +64,7 @@ The upstream `task.json` instructs its runner to execute `initial_setup.py`, pro
 
 Before writing the new detector, we declared a fourth CUA-Gym task that asks for five cleanup actions, one of which archives Social messages. The probe performed just that subtask through the visible Social tab. Both archive clicks changed the server's final folder from `inbox` to `all-mail`. The original reward's Social component expected `archive` and reported 0/2. TaskPort's task-ID-free checker inspects the reward's actual folder comparison, the action trace, and the before/after state. It identifies the app/reward contract mismatch for both email IDs. A Star-only negative control remains unclassified. This establishes one independently reproduced failure class; the whole-task reward is zero because four other requested subtasks were left untouched.
 
-The first held-out attempt was misleading: the UI clicks had not reached the server before the page closed. The app debounces writes for 300 ms. The probe now waits for the server to show the changes before calling the original reward. The detector correctly refused to attribute a mismatch when the server still showed `inbox`. This illustrates a general CUA lesson: separate attempted action, browser state, persisted environment state, and independent reward, and record where they diverge.
+The app debounces writes for 300 ms, so the probe waits for the server to show the changes before calling the original reward. The detector refuses to attribute a mismatch when the server still shows `inbox`. This illustrates a general CUA lesson: separate attempted action, browser state, persisted environment state, and independent reward, and record where they diverge.
 
 ## 11. What can you claim in an interview?
 
@@ -72,4 +72,4 @@ You can say: “I used executable CUA-Gym tasks with original setup and reward s
 
 You should add the scope: one mock app, three selected full tasks, one held-out subtask, deterministic action policy, and no model-agent quality estimate. The Docker task container is disposable and limits resources, but uses host networking to reach Vite; it is not a hardened sandbox for arbitrary untrusted tasks. A production extension would isolate app and task containers on a restricted network, review task bundles, avoid credentials, broaden app/task coverage, and evaluate semantic preflight on held-out positive and negative controls.
 
-Read `docs/ADR.md` for the exact decisions, `docs/FAILURES.md` for failed implementation attempts, and `docs/RESULTS.md` for the measured evidence.
+Read `docs/ADR.md` for the exact decisions and `docs/RESULTS.md` for the measured evidence.
